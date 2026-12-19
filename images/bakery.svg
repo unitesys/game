@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 550 144" role="img" aria-label="烘焙小當家">
+  <defs>
+    <path id="fire" d="M7 31Q8 38 9 46M23 11Q21 44 19 55Q17 74 5 86M38 27L29 39M21 62Q26 66 32 77"/>
+    <g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(17 25) rotate(-6 50 50)">
+        <use xlink:href="#fire"/>
+        <path d="M44 32Q65 32 92 27M55 12L56 59M80 8L77 57M39 62Q67 58 96 58M56 74Q51 82 40 89M76 72Q87 79 92 87"/>
+      </g>
+      <g transform="translate(122 17) rotate(3 50 50)">
+        <use xlink:href="#fire"/>
+        <path d="M62 6L68 13M44 24Q65 21 91 20M53 35L58 45M83 31L76 47M39 54Q64 50 96 49M48 68L50 92M49 68Q69 65 89 65L86 89M51 90L86 88"/>
+      </g>
+      <g stroke="var(--accent,inherit)" transform="translate(223 6) rotate(-6 50 50) scale(1.06 1.13)">
+        <path d="M51 10Q50 39 51 78Q51 96 32 86M23 38Q18 56 6 66M76 36Q85 45 94 61"/>
+      </g>
+      <g stroke="var(--accent,inherit)" stroke-width="var(--detail,inherit)" transform="translate(333 17) rotate(4 50 50)">
+        <path d="M20 8L28 16M49 3L50 25M80 6L71 15M8 39L8 27Q47 24 92 24L91 37M27 39L28 53L73 52L74 38ZM15 66L17 96L84 94L85 64ZM17 81L84 79M50 66L50 94"/>
+      </g>
+      <g stroke="var(--accent,inherit)" stroke-width="var(--detail,inherit)" transform="translate(438 12) rotate(-5 50 50)">
+        <path d="M46 4L53 11M9 32L10 22Q51 19 91 19L90 31M26 36L75 34M47 36Q34 48 12 53M40 43Q57 57 55 80Q54 100 35 91M44 55Q31 66 12 70M50 70Q31 84 8 89M79 46L62 59M59 39Q68 71 94 85"/>
+      </g>
+    </g>
+
+  </defs>
+  <use xlink:href="#letters" transform="translate(0 8)" stroke="#9a441c" stroke-width="26"/>
+  <use xlink:href="#letters" stroke="#fff8da" stroke-width="27"/>
+  <use xlink:href="#letters" style="--accent:#cf4813;--detail:9.6" stroke="#743119" stroke-width="12"/>
+</svg>

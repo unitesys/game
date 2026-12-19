@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小當家系列遊戲館｜模擬經營遊戲</title>
+  <meta name="description" content="經營手作咖啡館、烘焙坊或貓咪美容旅館。挑選喜歡的小店，直接用瀏覽器試玩小當家遊戲。">
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="canonical" href="https://unitesys.github.io/game/">
+  <link rel="icon" href="./images/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="小當家系列遊戲館｜今天想開哪間店？">
+  <meta property="og:description" content="煮咖啡、烤麵包，還是照顧貓咪？挑一間小店，免安裝，開啟瀏覽器就能玩。">
+  <meta property="og:url" content="https://unitesys.github.io/game/">
+  <meta property="og:image" content="https://unitesys.github.io/game/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="小當家系列遊戲館，咖啡、烘焙與貓旅三位店長歡迎你">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="./share.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img class="town" src="./images/town.webp" width="2172" height="724" alt="咖啡師、烘焙師和抱著橘貓的美容師在小鎮街角迎接你" fetchpriority="high">
+      <h1><img src="./images/series.svg" alt="小當家"><span>模擬經營遊戲系列</span></h1>
+    </header>
+    <section aria-labelledby="choose">
+      <h2 id="choose">今天想開哪間店？</h2>
+      <div class="shops">
+        <!-- 新增遊戲時複製一個 article，替換類別、封面、字標、介紹、試玩網址和無障礙名稱。 -->
+        <article class="coffee">
+          <div class="cover"><img src="./images/coffee.webp" alt=""></div>
+          <h3><img src="./images/coffee.svg" alt="咖啡小當家" width="550" height="144"></h3>
+          <p>早上先決定咖啡和甜點的備餐量。午餐尖峰一到，你得安排座位、接外送單，還要看準時機補貨。</p>
+          <a href="https://unitesys.github.io/coffee/" target="_blank" rel="noopener noreferrer" aria-label="立即試玩咖啡小當家（另開分頁）">立即試玩</a>
+        </article>
+        <article class="bakery">
+          <div class="cover"><img src="./images/bakery.webp" alt=""></div>
+          <h3><img src="./images/bakery.svg" alt="烘焙小當家" width="550" height="144"></h3>
+          <p>從白吐司到草莓丹麥麵包，挑戰 20 種烘焙配方。算好原料用量和出爐時間，讓架上隨時有熱麵包。</p>
+          <a href="https://unitesys.github.io/bakery/" target="_blank" rel="noopener noreferrer" aria-label="立即試玩烘焙小當家（另開分頁）">立即試玩</a>
+        </article>
+        <article class="kitty">
+          <div class="cover"><img src="./images/kitty.webp" alt=""></div>
+          <h3><img src="./images/kitty.svg" alt="貓旅小當家" width="550" height="144"></h3>
+          <p>白天幫貓咪洗澡、修毛，晚上安頓過夜的房客。安排美容師和房務保母分工，打造五星貓旅館。</p>
+          <a href="https://unitesys.github.io/kitty/" target="_blank" rel="noopener noreferrer" aria-label="立即試玩貓旅小當家（另開分頁）">立即試玩</a>
+        </article>
+      </div>
+    </section>
+    <footer>免安裝<span>◆</span>點選試玩，在新分頁開始經營</footer>
+    <div class="tools" hidden>
+      <button id="share" type="button" hidden>分享遊戲館</button>
+      <button id="copy" type="button">複製連結</button>
+      <input readonly hidden aria-label="遊戲館網址">
+      <output aria-live="polite"></output>
+    </div>
+  </main>
+</body>
+</html>
