@@ -61,3 +61,8 @@ article:hover .card-actions a{text-decoration:none}
 article .card-actions a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:840px){.card-actions{width:calc(100% - 16px);gap:8px}article .card-actions a{font-size:14px;padding:10px 5px}}
 article .card-actions .download-btn:before,article .card-actions .download-btn:after{content:none}
+article .card-actions .try-btn{background:linear-gradient(#328265,#205e4c);border-color:#133f33;box-shadow:inset 0 2px #ffffff47,0 4px #133f33;color:#fffdf2}
+article .card-actions .try-btn:hover{background:linear-gradient(#3d9273,#246b55)}
+article .card-actions .download-btn{background:linear-gradient(#e8913b,#c76620);border-color:#974315;box-shadow:inset 0 2px #ffffff47,0 4px #974315;color:#fffdf2}
+article .card-actions .download-btn:hover{background:linear-gradient(#f2a54f,#d67428)}
+article .card-actions a:before,article .card-actions a:after{content:none}
