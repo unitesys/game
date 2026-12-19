@@ -69,3 +69,8 @@ article .card-actions a:before,article .card-actions a:after{content:none}
 .card-actions{flex-wrap:wrap}
 article .card-actions a{flex:1 1 8em;min-width:8em;font-size:clamp(15px,1.2vw,17px);line-height:1.35;white-space:nowrap;word-break:keep-all;writing-mode:horizontal-tb}
 @media(max-width:840px){article .card-actions a{font-size:15px}}
+article .card-actions .try-btn{background:linear-gradient(#ef873b,#c9501b);border-color:#96380f;box-shadow:inset 0 2px #ffffff47,0 4px #96380f;color:#fffdf2}
+article .card-actions .try-btn:hover{background:linear-gradient(#fa9b50,#d96024)}
+article .card-actions .download-btn{background:linear-gradient(#328265,#205e4c);border-color:#133f33;box-shadow:inset 0 2px #ffffff47,0 4px #133f33;color:#fffdf2}
+article .card-actions .download-btn:hover{background:linear-gradient(#3d9273,#246b55)}
+article .card-actions .try-btn:after{content:none}
