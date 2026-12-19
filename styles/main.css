@@ -60,3 +60,4 @@ article .card-actions .try-btn:after{content:"";border-left:8px solid #ffe6a1;bo
 article:hover .card-actions a{text-decoration:none}
 article .card-actions a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:840px){.card-actions{width:calc(100% - 16px);gap:8px}article .card-actions a{font-size:14px;padding:10px 5px}}
+article .card-actions .download-btn:before,article .card-actions .download-btn:after{content:none}
