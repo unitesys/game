@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>立體數獨・六面魔方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d130a;
+    --ink2:#120b06;
+    --paper:#f3ead8;
+    --paper-dim:#cdbfa3;
+    --indigo:#2e4a7a;
+    --ochre:#c99a3c;
+    --brick:#b4502f;
+    --sage:#7fa08c;
+    --line:rgba(201,154,60,.45);
+    --panel:rgba(243,234,216,.07);
+    --zoom:1;
+    --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100dvh}
+  body{
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    color:var(--paper);
+    background:
+      radial-gradient(1000px 560px at 80% -10%, rgba(201,154,60,.16), transparent 60%),
+      radial-gradient(860px 640px at 6% 112%, rgba(127,160,140,.16), transparent 60%),
+      linear-gradient(165deg,#241708 0%,var(--ink) 48%,var(--ink2) 100%);
+    overflow:hidden;
+  }
+  .contours{position:fixed;inset:0;pointer-events:none;opacity:.45;z-index:0}
+  .wrap{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+
+  /* ---------- 精簡頂部列：小標題一行 + 小按鈕一排 ---------- */
+  .topbar{
+    position:relative;z-index:60;flex:none;
+    background:linear-gradient(180deg,#3a2413,#241407);
+    border-bottom:2px solid var(--ochre);
+    box-shadow:0 8px 22px rgba(0,0,0,.45);
+    padding:7px 16px 8px;
+  }
+  .title-row{max-width:1280px;margin:0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(17px,2vw,20px);
+     letter-spacing:.04em;margin:0;line-height:1.15;color:var(--paper);white-space:nowrap}
+  h1 .dot{color:var(--ochre)}
+  .stats{margin-left:auto;display:flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}
+  .stat{display:inline-flex;align-items:baseline;gap:5px}
+  .stat span{font-size:10.5px;color:var(--paper-dim);letter-spacing:.12em}
+  .stat b{font-family:"Noto Serif TC",serif;font-size:13.5px;line-height:1.2;font-variant-numeric:tabular-nums}
+
+  .toolbar{max-width:1280px;margin:6px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .group,.faces-nav,.levels{display:contents}
+  .group-label{display:none}
+  .toolbar button,.toolbar summary{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--paper);
+    border-radius:999px;min-height:30px;padding:0 11px;font:inherit;font-size:13px;font-weight:500;
+    cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    transition:background .15s,border-color .15s;list-style:none;white-space:nowrap}
+  .toolbar summary::-webkit-details-marker{display:none}
+  .toolbar button:active{background:rgba(201,154,60,.35)}
+  button:focus-visible,summary:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+  .faces-nav button{padding:0 9px}
+  .faces-nav button.active{border-color:var(--ochre);background:rgba(201,154,60,.3);font-weight:700}
+  .faces-nav button .chip{display:inline-block;width:9px;height:9px;border-radius:50%;
+    border:1px solid rgba(243,234,216,.5)}
+  .faces-nav button .fdot{position:absolute;top:3px;right:4px;width:6px;height:6px;border-radius:50%;
+    background:transparent;border:1px solid rgba(243,234,216,.4)}
+  .faces-nav button.complete .fdot{background:var(--ochre);border-color:var(--ochre)}
+  .tools button.on{border-color:var(--brick);background:rgba(180,80,47,.4);font-weight:700}
+  .levels button{width:30px;padding:0;font-family:"Noto Serif TC",serif;font-size:14px;font-weight:700}
+  .levels button.active{border-color:var(--ochre);background:rgba(201,154,60,.32)}
+  .levels button.done{color:var(--sage)}
+  .levels button.done::after{content:"✓";position:absolute;top:0;right:3px;font-size:9px;color:var(--sage)}
+  .level-info{display:inline-flex;flex-direction:row;align-items:center;gap:7px;line-height:1.2;min-width:0}
+  .level-info b{font-family:"Noto Serif TC",serif;font-size:12px;letter-spacing:.03em;color:var(--paper);white-space:nowrap}
+  .level-info span{font-size:11px;color:var(--paper-dim);white-space:nowrap}
+  .level-bar{display:block;width:42px;height:4px;flex:none;border-radius:99px;background:rgba(243,234,216,.16);overflow:hidden}
+  .level-bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--sage),var(--ochre));transition:width .5s ease}
+  .zoom-btn{width:30px;padding:0!important;font-size:16px!important}
+  .actions .primary{background:var(--brick);border-color:var(--brick);font-weight:700;color:#fff}
+
+  details.rules{position:static}
+  details.rules ul{
+    position:fixed;left:50%;top:84px;transform:translateX(-50%);
+    width:min(640px,calc(100vw - 24px));max-height:62dvh;overflow:auto;z-index:70;
+    margin:0;padding:16px 20px 16px 38px;list-style:disc;
+    background:linear-gradient(180deg,#33200f,#1d130a);
+    border:1px solid var(--ochre);border-radius:16px;box-shadow:0 26px 60px rgba(0,0,0,.65);
+    color:#e6dcc4;font-size:14px;line-height:1.75}
+  details.rules b{color:var(--ochre)}
+
+  /* ---------- 狀態列：一行小字（朝向 + 等級 + 提示） ---------- */
+  .status-bar{flex:none;width:100%;max-width:1280px;margin:0 auto;padding:4px 16px 1px;
+    display:flex;align-items:center;gap:12px;min-height:26px;flex-wrap:nowrap;position:relative}
+  .front-label{margin:0;font-family:"Noto Serif TC",serif;font-size:13px;letter-spacing:.08em;
+    color:var(--paper);white-space:nowrap}
+  .front-label b{color:var(--ochre)}
+  .toast{margin-left:auto;min-width:0;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(18,11,6,.92);border:1px solid var(--ochre);color:var(--paper);
+    padding:2px 12px;border-radius:999px;font-size:12px;letter-spacing:.03em;
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.show{opacity:1}
+
+  /* ---------- 遊戲區：立方體 + 數字鍵盤，完整入鏡 ---------- */
+  .layout{flex:1;min-height:0;width:100%;max-width:1280px;margin:0 auto;
+    padding:0 16px calc(10px + var(--bottom-pad));
+    display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:8px 24px;align-items:stretch}
+  .stage-wrap{container-type:size;min-width:0;min-height:0;position:relative}
+  .stage{
+    /* 預設立體視角投影外框約為邊長的 1.44×1.51 倍；
+       以 60cqw／57.5cqh 為上限，完整入鏡且四邊留約 6–7% 邊距 */
+    --size:calc(min(540px,60cqw,57.5cqh) * var(--zoom,1));
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    perspective:1350px;perspective-origin:50% 50%;
+    touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  }
+  .stage:active{cursor:grabbing}
+  .shadow{position:absolute;z-index:0;left:50%;bottom:2%;transform:translateX(-50%);
+    width:calc(var(--size)*.86);height:28px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 68%);
+    filter:blur(3px);pointer-events:none}
+  .cube{position:relative;z-index:1;width:var(--size);height:var(--size);
+    transform-style:preserve-3d;will-change:transform}
+  .cube.anim{transition:transform .75s cubic-bezier(.22,.9,.28,1)}
+  .face{
+    position:absolute;inset:0;border-radius:14px;overflow:hidden;
+    display:grid;grid-template-rows:repeat(9,1fr);grid-template-columns:repeat(9,1fr);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border:3px solid rgba(18,33,28,.85);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.25), inset 0 -18px 34px rgba(18,33,28,.14);
+  }
+  .face.front {transform:rotateY(0deg)   translateZ(calc(var(--size)/2));background:#f3ead8}
+  .face.back  {transform:rotateY(180deg) translateZ(calc(var(--size)/2));background:#eec9b8}
+  .face.right {transform:rotateY(90deg)  translateZ(calc(var(--size)/2));background:#ecd3a0}
+  .face.left  {transform:rotateY(-90deg) translateZ(calc(var(--size)/2));background:#c3d2e8}
+  .face.top   {transform:rotateX(90deg)  translateZ(calc(var(--size)/2));background:#bfd6c2}
+  .face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--size)/2));background:#d8d0e4}
+  .face.away{visibility:hidden}
+  .face.done-flash{animation:faceDone 1.1s ease}
+  @keyframes faceDone{
+    0%,100%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+    35%{box-shadow:inset 0 0 0 6px var(--ochre),0 0 44px rgba(201,154,60,.85)}
+  }
+  .cell{
+    position:relative;border:0;padding:0;margin:0;background:transparent;
+    font-family:"Noto Serif TC",serif;font-weight:700;
+    font-size:calc(var(--size)/15.5);color:#1c2b24;cursor:pointer;
+    display:grid;place-items:center;line-height:1;
+    box-shadow:inset -1px 0 0 rgba(18,33,28,.28), inset 0 -1px 0 rgba(18,33,28,.28);
+  }
+  .cell.bx{box-shadow:inset -3px 0 0 rgba(18,33,28,.75), inset 0 -1px 0 rgba(18,33,28,.28)}
+  .cell.by{box-shadow:inset -1px 0 0 rgba(18,33,28,.28), inset 0 -3px 0 rgba(18,33,28,.75)}
+  .cell.bx.by{box-shadow:inset -3px 0 0 rgba(18,33,28,.75), inset 0 -3px 0 rgba(18,33,28,.75)}
+  .cell.shared::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;
+    border-radius:50%;background:rgba(180,80,47,.55)}
+  .cell.corner::after{width:6px;height:6px;background:rgba(180,80,47,.8)}
+  .cell.given{color:#16241d;font-weight:900}
+  .cell.entered{color:var(--indigo)}
+  .cell.hinted{color:#8a6a1d}
+  .cell.peer{background:rgba(46,74,122,.13)}
+  .cell.same{background:rgba(201,154,60,.34)}
+  .cell.selected{background:rgba(180,80,47,.30);box-shadow:inset 0 0 0 3px var(--brick)}
+  .cell.conflict{color:#fff;background:rgba(180,42,28,.88)}
+  .cell .notes{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    width:92%;height:92%;font-family:"Noto Sans TC",sans-serif;font-weight:500;
+    font-size:calc(var(--size)/40);color:#5a6a60;pointer-events:none}
+  .cell .notes span{display:grid;place-items:center}
+
+  .pad-wrap{align-self:center;min-width:0}
+  .pad-label{margin:0 0 9px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad button{
+    appearance:none;border:1px solid var(--line);cursor:pointer;
+    background:linear-gradient(180deg,rgba(243,234,216,.14),rgba(243,234,216,.05));
+    color:var(--paper);border-radius:14px;min-height:60px;
+    font-family:"Noto Serif TC",serif;font-size:25px;font-weight:700;
+    transition:transform .08s,background .15s}
+  .pad button:active{transform:translateY(2px);background:rgba(201,154,60,.35)}
+  .pad button small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:10px;
+    font-weight:400;color:var(--paper-dim);white-space:nowrap}
+  .drag-hint{color:var(--paper-dim);font-size:12px;letter-spacing:.1em;margin:10px 0 0;text-align:center;line-height:1.6}
+
+  .victory{position:fixed;inset:0;z-index:80;display:none;place-items:center;
+    background:rgba(10,6,3,.72);backdrop-filter:blur(4px);padding:20px}
+  .victory.show{display:grid}
+  .victory-card{background:linear-gradient(170deg,#33200f,#1d130a);border:1px solid var(--ochre);
+    border-radius:20px;padding:34px 38px;text-align:center;max-width:400px;width:100%;
+    box-shadow:0 30px 70px rgba(0,0,0,.6)}
+  .victory-card h2{font-family:"Noto Serif TC",serif;font-size:30px;margin:0 0 6px;letter-spacing:.1em}
+  .victory-card p{color:var(--paper-dim);margin:4px 0 18px;line-height:1.7}
+  .victory-card .vstats{display:flex;justify-content:center;gap:26px;margin-bottom:22px}
+  .victory-card .vstats b{display:block;font-family:"Noto Serif TC",serif;font-size:24px}
+  .victory-card .vstats span{font-size:11px;letter-spacing:.2em;color:var(--paper-dim)}
+  .victory-card .vbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .victory-card button{appearance:none;border:0;background:var(--brick);color:#fff;font:inherit;
+    font-weight:700;font-size:16px;border-radius:999px;min-height:50px;padding:0 30px;cursor:pointer}
+  .victory-card button.secondary{background:transparent;border:1px solid var(--line);color:var(--paper)}
+
+  @media (max-width:860px){
+    .topbar{padding:6px 10px 7px}
+    .title-row{gap:8px}
+    h1{font-size:17px}
+    .stats{gap:9px}
+    .stat{gap:4px}
+    .stat span{font-size:10px;letter-spacing:.06em}
+    .stat b{font-size:12.5px}
+    .toolbar{margin-top:5px;gap:4px 3px}
+    .toolbar button,.toolbar summary{min-height:30px;padding:0 8px;font-size:12.5px}
+    .faces-nav button{padding:0 7px}
+    .faces-nav button .chip{display:none}
+    .levels button{width:27px}
+    .zoom-btn{width:27px}
+    .level-info{gap:5px}
+    .level-info b{font-size:11.5px}
+    .level-info span{display:none}
+    .status-bar{padding:3px 10px 0;min-height:24px;gap:8px}
+    .front-label{font-size:12.5px}
+    .toast{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+      max-width:72%;padding:2px 10px;font-size:11.5px;z-index:5}
+    .stage{--size:calc(min(440px,60cqw,57.5cqh) * var(--zoom,1))}
+    .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+      gap:3px;padding:0 10px calc(8px + var(--bottom-pad))}
+    .pad-wrap{align-self:stretch}
+    .drag-hint{display:none}
+    .pad{grid-template-columns:repeat(5,1fr);gap:6px}
+    .pad button{min-height:46px;font-size:22px;border-radius:12px}
+    details.rules ul{top:112px;padding:14px 16px 14px 34px;font-size:13.5px}
+  }
+  @media (max-width:400px){ h1 .title-sub{display:none} }
+  @media (prefers-reduced-motion:reduce){
+    .cube.anim{transition:none}.face.done-flash{animation:none}.toast{transition:none}
+  }
+</style>
+</head>
+<body>
+<svg class="contours" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 800">
+  <g fill="none" stroke="rgba(243,234,216,.07)" stroke-width="1.4">
+    <path d="M-60 640 C220 520 340 700 620 580 S1020 420 1280 520"/>
+    <path d="M-60 700 C240 590 380 760 640 650 S1040 500 1280 590"/>
+    <path d="M-60 760 C260 660 420 820 680 720 S1060 580 1280 660"/>
+    <path d="M820 -60 C760 180 980 260 900 480"/>
+    <path d="M900 -60 C850 170 1060 270 990 500"/>
+    <path d="M-60 180 C180 110 300 240 520 160"/>
+    <path d="M-60 120 C170 55 290 175 500 100"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="title-row">
+      <h1>立體數獨<span class="title-sub"><span class="dot">・</span>六面魔方</span></h1>
+      <div class="stats" aria-label="本局狀態">
+        <div class="stat"><span>時間</span><b id="st-time">00:00</b></div>
+        <div class="stat"><span>錯誤</span><b id="st-mistakes">0</b></div>
+        <div class="stat"><span>已填</span><b id="st-progress">0/0</b></div>
+      </div>
+    </div>
+
+    <nav class="toolbar" aria-label="功能選單">
+      <div class="group">
+        <span class="group-label">轉面</span>
+        <div class="faces-nav" id="faces-nav"></div>
+      </div>
+
+      <div class="group tools">
+        <button id="btn-notes" aria-pressed="false">筆記</button>
+        <button id="btn-erase">清除</button>
+        <button id="btn-hint">提示</button>
+      </div>
+
+      <div class="group">
+        <span class="group-label">難度</span>
+        <div class="levels" id="levels"></div>
+      </div>
+
+      <div class="group">
+        <span class="group-label">縮放</span>
+        <button class="zoom-btn" id="zoom-out" aria-label="縮小立方體">−</button>
+        <button class="zoom-btn" id="zoom-in" aria-label="放大立方體">＋</button>
+      </div>
+
+      <div class="group actions">
+        <button class="primary" id="btn-new">新題目</button>
+        <button id="btn-restart">重玩</button>
+      </div>
+
+      <details class="rules">
+        <summary>說明</summary>
+        <ul>
+          <li>立方體的<b>六個面各是一張 9×9 標準數獨</b>：每一行、每一列、每個 3×3 宮，都要填入 1–9 且不重複。六面合計 386 格（共用格只算一次）。</li>
+          <li><b>邊緣格是共用的</b>（右上角有小圓點）：同一格同時屬於相鄰的兩個面，填下去兩邊一起變；角落格同時屬於三個面。</li>
+          <li>所以填一格要同時顧到它所在兩個面的行、列、宮——這就是立體的牽制。</li>
+          <li>操作：拖曳旋轉立方體、點一格選取、再按數字鍵盤（或實體鍵盤 1–9）填入；上方 −／＋ 可縮放立方體；「筆記」模式可先記候選數字。</li>
+          <li>同行／列／宮出現重複數字會亮紅；完成一面會亮起金光，六面全完成即獲勝。</li>
+          <li>每局題目即時<b>隨機生成</b>並驗證<b>唯一解</b>，保證可解；按「新題目」隨時換一題新的。</li>
+          <li><b>難度共 5 級</b>：等級 1 入門（挖空 110 格）、2 簡單（150 格）、3 中等（190 格）、4 困難（225 格）、5 大師（255 格），挖空越多越燒腦。</li>
+          <li>完成一級會標記 ✓ 並可直接<b>進下一級</b>；進度條顯示已完成級數。</li>
+        </ul>
+      </details>
+    </nav>
+  </header>
+
+  <div class="status-bar">
+    <p class="front-label">目前朝向：<b id="front-name">正面</b></p>
+    <div class="level-info">
+    <b id="level-name">等級2・簡單・挖空150格</b>
+    <span id="level-progress-text">完成 0/5 級</span>
+    <span class="level-bar" aria-hidden="true"><i id="level-bar-fill"></i></span>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <main class="layout">
+    <section class="stage-wrap">
+      <div class="stage" id="stage" aria-label="可拖曳旋轉的數獨立方體">
+        <div class="cube" id="cube"></div>
+        <div class="shadow" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="pad-wrap">
+      <p class="group-label pad-label">填入數字</p>
+      <div class="pad" id="pad"></div>
+    </section>
+  </main>
+</div>
+
+<div class="victory" id="victory" role="dialog" aria-modal="true" aria-labelledby="v-title">
+  <div class="victory-card">
+    <h2 id="v-title">六面全解！</h2>
+    <p id="v-sub">整個魔方都對上了，邊緣一格不差。</p>
+    <div class="vstats">
+      <div><b id="v-time">00:00</b><span>時間</span></div>
+      <div><b id="v-mistakes">0</b><span>錯誤</span></div>
+      <div><b id="v-hints">0</b><span>提示</span></div>
+    </div>
+    <div class="vbtns">
+      <button id="btn-next">下一級</button>
+      <button id="btn-again" class="secondary">同級隨機新題</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料模型 =================
+   立方體表面格：座標 (x,y,z) ∈ 0..8，至少一軸在表面。
+   邊緣格被相鄰兩面共用、角格被三面共用——同一個 id。 */
+var N = 9;
+var FACES = [
+  { id:"front", color:"#f3ead8",  name:"正面", short:"前", rot:[0,0],     cell:function(r,c){return [c,8-r,8];} },
+  { id:"back", color:"#eec9b8",   name:"背面", short:"後", rot:[0,180],   cell:function(r,c){return [8-c,8-r,0];} },
+  { id:"right", color:"#ecd3a0",  name:"右面", short:"右", rot:[0,-90],   cell:function(r,c){return [8,8-r,8-c];} },
+  { id:"left", color:"#c3d2e8",   name:"左面", short:"左", rot:[0,90],    cell:function(r,c){return [0,8-r,c];} },
+  { id:"top", color:"#bfd6c2",    name:"上面", short:"上", rot:[-90,0],    cell:function(r,c){return [c,8,r];} },
+  { id:"bottom", color:"#d8d0e4", name:"下面", short:"下", rot:[90,0],   cell:function(r,c){return [c,0,8-r];} }
+];
+var CELLS = [], ID_OF = {};
+for (var x=0;x<N;x++) for (var y=0;y<N;y++) for (var z=0;z<N;z++) {
+  if (x===0||x===N-1||y===0||y===N-1||z===0||z===N-1) {
+    ID_OF[x+","+y+","+z] = CELLS.length;
+    CELLS.push([x,y,z]);
+  }
+}
+var FACE_GRID = FACES.map(function(f){
+  var g=[];
+  for (var r=0;r<N;r++){ g.push([]); for (var c=0;c<N;c++){ var p=f.cell(r,c); g[r].push(ID_OF[p.join(",")]); } }
+  return g;
+});
+var UNITS = [], seenUnit = {};
+FACE_GRID.forEach(function(g){
+  var add=function(u){ var k=u.slice().sort(function(a,b){return a-b;}).join(","); if(!seenUnit[k]){seenUnit[k]=1;UNITS.push(u);} };
+  for (var r=0;r<N;r++) add(g[r].slice());
+  for (var c=0;c<N;c++){ var col=[]; for (var r2=0;r2<N;r2++) col.push(g[r2][c]); add(col); }
+  for (var br=0;br<N;br+=3) for (var bc=0;bc<N;bc+=3){
+    var box=[]; for (var r3=br;r3<br+3;r3++) for (var c3=bc;c3<bc+3;c3++) box.push(g[r3][c3]); add(box);
+  }
+});
+var PEERS = CELLS.map(function(){ return {}; });
+UNITS.forEach(function(u){ u.forEach(function(a){ u.forEach(function(b){ if(a!==b) PEERS[a][b]=1; }); }); });
+PEERS = PEERS.map(function(o){ return Object.keys(o).map(Number); });
+
+/* ================= 求解器（傳播 + MRV + 位元遮罩） ================= */
+var POP = []; for (var i=0;i<512;i++) POP[i] = (i&1) + (POP[i>>1]||0);
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+/* nodeLimit 超限回 aborted：挖空時視為不可挖，保證生成速度且不犧牲唯一解 */
+function solveCount(givens, limit, randomize, nodeLimit){
+  var FULL = (1<<N)-1, domains = [], assign = [], i;
+  for (i=0;i<CELLS.length;i++){ domains.push(FULL); assign.push(0); }
+  var count = 0, solution = null, nodes = 0, aborted = false;
+  function propagate(dom, asg, queue){
+    while (queue.length){
+      var id = queue.pop(), bit = 1 << (asg[id]-1), ps = PEERS[id];
+      for (var p=0;p<ps.length;p++){
+        var peer = ps[p];
+        if (asg[peer]){ if (asg[peer] === asg[id]) return false; continue; }
+        if (dom[peer] & bit){
+          dom[peer] &= ~bit;
+          if (dom[peer] === 0) return false;
+          if (POP[dom[peer]] === 1){
+            asg[peer] = 31 - Math.clz32(dom[peer]) + 1;
+            queue.push(peer);
+          }
+        }
+      }
+    }
+    return true;
+  }
+  var queue = [];
+  for (i=0;i<CELLS.length;i++) if (givens[i]){
+    assign[i] = givens[i]; domains[i] = 1 << (givens[i]-1); queue.push(i);
+  }
+  if (!propagate(domains, assign, queue))
+    return { count:0, solution:null, aborted:false };
+  function search(dom, asg){
+    if (count >= limit || aborted) return;
+    if (++nodes > nodeLimit){ aborted = true; return; }
+    var best=-1, bestN=99, bestD=0, filled=true;
+    for (var i=0;i<CELLS.length;i++) if (!asg[i]){
+      filled = false;
+      var n = POP[dom[i]];
+      if (n < bestN){ bestN=n; best=i; bestD=dom[i]; if (n===2) break; }
+    }
+    if (filled){ count++; solution = asg.slice(); return; }
+    var vals=[]; for (var v=0;v<N;v++) if (bestD>>v & 1) vals.push(v);
+    if (randomize) shuffle(vals);
+    for (var k=0;k<vals.length;k++){
+      var nd=dom.slice(), na=asg.slice();
+      na[best]=vals[k]+1; nd[best]=1<<vals[k];
+      if (propagate(nd, na, [best])) search(nd, na);
+      if (count >= limit || aborted) return;
+    }
+  }
+  search(domains, assign);
+  return { count:count, solution:solution, aborted:aborted };
+}
+
+function blanksForLevel(lv){ return [0,110,150,190,225,255][lv]; }   /* 總格數 386，等級1挖空110格 … 等級5挖空255格 */
+function levelTier(lv){ return ["","入門","簡單","中等","困難","大師"][lv]; }
+function generatePuzzle(targetBlanks){
+  var empty = CELLS.map(function(){return 0;});
+  var sol = solveCount(empty, 1, true, 100000).solution;
+  var puzzle = sol.slice(), order = shuffle(CELLS.map(function(_,i){return i;})), blanks = 0;
+  for (var k=0;k<order.length && blanks<targetBlanks;k++){
+    var id = order[k], saved = puzzle[id];
+    puzzle[id] = 0;
+    var chk = solveCount(puzzle, 2, false, 3000);
+    if (!chk.aborted && chk.count === 1) blanks++;
+    else puzzle[id] = saved;
+  }
+  return { solution:sol, givens:puzzle, blanks:blanks };
+}
+
+/* ================= 遊戲狀態 ================= */
+var state = {
+  solution:[], givens:[], values:[], notes:{}, hinted:{},
+  selected:-1, noteMode:false, mistakes:0, hints:0, blanks:0,
+  completedFaces:{}, won:false, elapsed:0, running:false, lastTick:0,
+  level:2, completedLevels:{}
+};
+var rx = -27, ry = -24;
+
+var cubeEl = document.getElementById("cube");
+var stageEl = document.getElementById("stage");
+var cellEls = [];   /* {el, id, face, r, c} */
+var faceEls = {};
+
+FACES.forEach(function(f, fi){
+  var face = document.createElement("div");
+  face.className = "face " + f.id;
+  face.setAttribute("aria-label", f.name);
+  for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+    var id = FACE_GRID[fi][r][c];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cell" + (c===2||c===5 ? " bx" : "") + (r===2||r===5 ? " by" : "");
+    var onEdge = (r===0||r===N-1||c===0||c===N-1);
+    var isCorner = (r===0||r===N-1) && (c===0||c===N-1);
+    if (onEdge) btn.classList.add("shared");
+    if (isCorner) btn.classList.add("corner");
+    btn.dataset.id = id; btn.dataset.face = fi;
+    btn.setAttribute("aria-label", f.name + "第" + (r+1) + "行第" + (c+1) + "列");
+    face.appendChild(btn);
+    cellEls.push({ el:btn, id:id, face:fi, r:r, c:c });
+  }
+  cubeEl.appendChild(face);
+  faceEls[f.id] = face;
+});
+
+/* 面導覽按鈕 */
+var navEl = document.getElementById("faces-nav");
+var navBtns = FACES.map(function(f, fi){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = '<span class="chip" style="background:' + f.color + '"></span>' + f.short + '<span class="fdot"></span>';
+  b.setAttribute("aria-label", "轉到" + f.name);
+  b.addEventListener("click", function(){ rotateToFace(fi); });
+  navEl.appendChild(b);
+  return b;
+});
+
+/* 數字鍵盤 */
+var padEl = document.getElementById("pad");
+var padBtns = [];
+for (var d=1; d<=9; d++) (function(d){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = d + "<small></small>";
+  b.setAttribute("aria-label", "填入 " + d);
+  b.addEventListener("click", function(){ inputDigit(d); });
+  padEl.appendChild(b);
+  padBtns.push(b);
+})(d);
+
+/* ================= 旋轉 ================= */
+var animating = false;
+/* 依目前角度算出立方體投影外框的中心偏移並補正，
+   讓整個立方體（或轉到平面時的整面）置中完整呈現、不切邊 */
+function centerOffset(){
+  var S = cubeEl.offsetWidth || 0, P = 1350, h = S / 2;
+  var ax = rx * Math.PI / 180, ay = ry * Math.PI / 180;
+  var cosX = Math.cos(ax), sinX = Math.sin(ax), cosY = Math.cos(ay), sinY = Math.sin(ay);
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (var xi = -1; xi <= 1; xi += 2)
+  for (var yi = -1; yi <= 1; yi += 2)
+  for (var zi = -1; zi <= 1; zi += 2){
+    var x1 = xi * cosY + zi * sinY;
+    var z1 = -xi * sinY + zi * cosY;
+    var y2 = yi * cosX - z1 * sinX;
+    var z2 = yi * sinX + z1 * cosX;
+    var scale = P / (P - z2 * h);
+    var px = x1 * h * scale, py = y2 * h * scale;
+    if (px < minX) minX = px; if (px > maxX) maxX = px;
+    if (py < minY) minY = py; if (py > maxY) maxY = py;
+  }
+  return { x: -(minX + maxX) / 2, y: -(minY + maxY) / 2 };
+}
+function applyRotation(){
+  var o = centerOffset();
+  cubeEl.style.transform =
+    "translate(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px)" +
+    " rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+  updateFrontLabel();
+  if (!animating) updateFaceVisibility();
+}
+function faceDot(i){
+  var ax = rx*Math.PI/180, ay = ry*Math.PI/180, n = NORMALS[i];
+  var z1 = -n[0]*Math.sin(ay) + n[2]*Math.cos(ay);
+  return n[1]*Math.sin(ax) + z1*Math.cos(ax);
+}
+function updateFaceVisibility(){
+  FACES.forEach(function(f, i){
+    var away = faceDot(i) <= 0.02;
+    faceEls[f.id].classList.toggle("away", away);
+    faceEls[f.id].setAttribute("aria-hidden", String(away));
+  });
+}
+function nearestAngle(current, target){
+  var t = target;
+  while (t - current > 180) t -= 360;
+  while (t - current < -180) t += 360;
+  return t;
+}
+function rotateToFace(fi){
+  var f = FACES[fi];
+  cubeEl.classList.add("anim");
+  animating = true;
+  rx = f.rot[0];
+  ry = nearestAngle(ry, f.rot[1]);
+  applyRotation();
+  setTimeout(function(){
+    cubeEl.classList.remove("anim");
+    animating = false;
+    updateFaceVisibility();
+  }, 800);
+}
+/* 目前最朝向觀者的面 */
+var NORMALS = [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]]; /* CSS y 軸向下：上=-y、下=+y */
+function frontFaceIndex(){
+  var ax = rx*Math.PI/180, ay = ry*Math.PI/180, best=-1, bestZ=-2;
+  for (var i=0;i<6;i++){
+    var n = NORMALS[i];
+    var x1 = n[0]*Math.cos(ay) + n[2]*Math.sin(ay);
+    var z1 = -n[0]*Math.sin(ay) + n[2]*Math.cos(ay);
+    var z2 = n[1]*Math.sin(ax) + z1*Math.cos(ax);
+    if (z2 > bestZ){ bestZ = z2; best = i; }
+  }
+  return best;
+}
+var frontNameEl = document.getElementById("front-name");
+function updateFrontLabel(){
+  var fi = frontFaceIndex();
+  frontNameEl.textContent = FACES[fi].name;
+  navBtns.forEach(function(b,i){ b.classList.toggle("active", i===fi); });
+}
+
+/* 拖曳 vs 點選 */
+var drag = null;
+stageEl.addEventListener("pointerdown", function(e){
+  drag = { x:e.clientX, y:e.clientY, rx:rx, ry:ry, moved:false,
+           cell:e.target.closest ? e.target.closest(".cell") : null };
+  stageEl.setPointerCapture(e.pointerId);
+  cubeEl.classList.remove("anim");
+});
+stageEl.addEventListener("pointermove", function(e){
+  if (!drag) return;
+  var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 7) drag.moved = true;
+  if (drag.moved){
+    ry = drag.ry + dx * 0.45;
+    rx = Math.max(-92, Math.min(92, drag.rx - dy * 0.45));
+    applyRotation();
+  }
+});
+var lastDragMovedAt = 0;
+function endDrag(e){
+  if (!drag) return;
+  if (drag.moved) lastDragMovedAt = Date.now();
+  else if (drag.cell) selectCell(Number(drag.cell.dataset.id));
+  drag = null;
+}
+cubeEl.addEventListener("click", function(e){
+  var cell = e.target.closest ? e.target.closest(".cell") : null;
+  if (cell && Date.now() - lastDragMovedAt > 300) selectCell(Number(cell.dataset.id));
+});
+stageEl.addEventListener("pointerup", endDrag);
+stageEl.addEventListener("pointercancel", function(){ drag = null; });
+
+/* ================= 遊戲邏輯 ================= */
+function selectCell(id){
+  state.selected = id;
+  render();
+}
+function conflicts(){
+  var bad = {};
+  for (var i=0;i<CELLS.length;i++){
+    var v = state.values[i]; if (!v) continue;
+    var ps = PEERS[i];
+    for (var p=0;p<ps.length;p++) if (state.values[ps[p]] === v){ bad[i]=1; bad[ps[p]]=1; }
+  }
+  return bad;
+}
+function clearPeerNotes(id, digit){
+  PEERS[id].forEach(function(p){
+    if (state.notes[p]) delete state.notes[p][digit];
+  });
+}
+function inputDigit(d){
+  if (state.won) return;
+  var id = state.selected;
+  if (id < 0){ toast("先點一格，再填數字"); return; }
+  if (state.givens[id]){ toast("這格是題目給的，不能改"); return; }
+  if (state.noteMode){
+    if (state.values[id]) return;
+    state.notes[id] = state.notes[id] || {};
+    if (state.notes[id][d]) delete state.notes[id][d]; else state.notes[id][d] = 1;
+    render(); return;
+  }
+  if (state.values[id] === d) return;
+  state.values[id] = d;
+  delete state.notes[id];
+  delete state.hinted[id];
+  clearPeerNotes(id, d);
+  if (d !== state.solution[id]) state.mistakes++;
+  afterMove();
+}
+function eraseSelected(){
+  var id = state.selected;
+  if (id < 0 || state.won) return;
+  if (state.givens[id]){ toast("這格是題目給的，不能改"); return; }
+  state.values[id] = 0;
+  delete state.notes[id]; delete state.hinted[id];
+  afterMove();
+}
+function useHint(){
+  if (state.won) return;
+  var id = state.selected;
+  if (id < 0){ toast("先點一格，再按提示"); return; }
+  if (state.values[id] === state.solution[id]){ toast("這格已經對了"); return; }
+  state.values[id] = state.solution[id];
+  state.hinted[id] = 1;
+  delete state.notes[id];
+  clearPeerNotes(id, state.values[id]);
+  state.hints++;
+  afterMove();
+}
+function faceComplete(fi){
+  var g = FACE_GRID[fi];
+  for (var r=0;r<N;r++) for (var c=0;c<N;c++)
+    if (state.values[g[r][c]] !== state.solution[g[r][c]]) return false;
+  return true;
+}
+function afterMove(){
+  for (var fi=0; fi<6; fi++){
+    var done = faceComplete(fi);
+    if (done && !state.completedFaces[fi]){
+      state.completedFaces[fi] = 1;
+      var el = faceEls[FACES[fi].id];
+      el.classList.remove("done-flash"); void el.offsetWidth; el.classList.add("done-flash");
+      toast(FACES[fi].name + "完成！");
+    } else if (!done) delete state.completedFaces[fi];
+  }
+  render();
+  var allDone = true;
+  for (var i=0;i<CELLS.length;i++) if (state.values[i] !== state.solution[i]){ allDone=false; break; }
+  if (allDone) win();
+}
+function win(){
+  state.won = true; state.running = false;
+  state.completedLevels[state.level] = 1;
+  updateLevelUI();
+  document.getElementById("v-sub").textContent =
+    state.level >= 5 ? "等級 5 完成——五級全通關，邊緣一格不差！"
+                      : "等級 " + state.level + " 完成，整個魔方都對上了。";
+  document.getElementById("btn-next").style.display = state.level >= 5 ? "none" : "";
+  document.getElementById("v-time").textContent = fmtTime(state.elapsed);
+  document.getElementById("v-mistakes").textContent = state.mistakes;
+  document.getElementById("v-hints").textContent = state.hints;
+  setTimeout(function(){ document.getElementById("victory").classList.add("show"); }, 650);
+}
+
+/* ================= 呈現 ================= */
+var stTime = document.getElementById("st-time"),
+    stMistakes = document.getElementById("st-mistakes"),
+    stProgress = document.getElementById("st-progress");
+function fmtTime(s){
+  var m = Math.floor(s/60), ss = Math.floor(s%60);
+  return (m<10?"0":"") + m + ":" + (ss<10?"0":"") + ss;
+}
+function render(){
+  var bad = conflicts();
+  var sel = state.selected, selVal = sel>=0 ? state.values[sel] : 0;
+  var peerSet = {};
+  if (sel >= 0) PEERS[sel].forEach(function(p){ peerSet[p]=1; });
+  var filledBlanks = 0;
+  for (var i=0;i<CELLS.length;i++) if (!state.givens[i] && state.values[i]) filledBlanks++;
+
+  cellEls.forEach(function(ce){
+    var v = state.values[ce.id], el = ce.el;
+    el.classList.toggle("given", !!state.givens[ce.id]);
+    el.classList.toggle("entered", !!v && !state.givens[ce.id] && !state.hinted[ce.id]);
+    el.classList.toggle("hinted", !!state.hinted[ce.id]);
+    el.classList.toggle("selected", ce.id === sel);
+    el.classList.toggle("peer", ce.id !== sel && !!peerSet[ce.id]);
+    el.classList.toggle("same", ce.id !== sel && !!v && v === selVal);
+    el.classList.toggle("conflict", !!bad[ce.id]);
+    if (v){
+      if (el.dataset.shown !== String(v)){ el.textContent = v; el.dataset.shown = String(v); }
+    } else {
+      var notes = state.notes[ce.id] || {};
+      var key = "n" + Object.keys(notes).sort().join("");
+      if (el.dataset.shown !== key){
+        el.dataset.shown = key;
+        el.textContent = "";
+        if (key.length > 1){
+          var wrap = document.createElement("span"); wrap.className = "notes";
+          for (var d=1; d<=9; d++){
+            var s = document.createElement("span");
+            s.textContent = notes[d] ? d : "";
+            wrap.appendChild(s);
+          }
+          el.appendChild(wrap);
+        }
+      }
+    }
+  });
+  /* 數字鍵盤剩餘數量 */
+  for (var d2=1; d2<=9; d2++){
+    var cnt = 0;
+    for (var j=0;j<CELLS.length;j++) if (state.solution[j]===d2 && state.values[j]!==d2) cnt++;
+    padBtns[d2-1].querySelector("small").textContent = cnt ? "剩 " + cnt : "完成";
+    padBtns[d2-1].style.opacity = cnt ? "1" : ".45";
+  }
+  navBtns.forEach(function(b, fi){ b.classList.toggle("complete", !!state.completedFaces[fi]); });
+  stMistakes.textContent = state.mistakes;
+  stProgress.textContent = filledBlanks + "/" + state.blanks;
+  stTime.textContent = fmtTime(state.elapsed);
+}
+
+/* 計時 */
+setInterval(function(){
+  if (!state.running || document.hidden) { state.lastTick = Date.now(); return; }
+  var now = Date.now();
+  state.elapsed += (now - state.lastTick) / 1000;
+  state.lastTick = now;
+  stTime.textContent = fmtTime(state.elapsed);
+}, 250);
+
+/* Toast */
+var toastEl = document.getElementById("toast"), toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+}
+
+/* ================= 開局 ================= */
+function startGame(newPuzzle){
+  if (newPuzzle){
+    var p = generatePuzzle(blanksForLevel(state.level));
+    state.solution = p.solution; state.givens = p.givens; state.blanks = p.blanks;
+  }
+  state.values = state.givens.slice();
+  state.notes = {}; state.hinted = {};
+  state.selected = -1; state.mistakes = 0; state.hints = 0;
+  state.completedFaces = {}; state.won = false;
+  state.elapsed = 0; state.running = true; state.lastTick = Date.now();
+  document.getElementById("victory").classList.remove("show");
+  cellEls.forEach(function(ce){ ce.el.dataset.shown = ""; });
+  updateLevelUI();
+  render();
+}
+
+document.getElementById("btn-new").addEventListener("click", function(){
+  startGame(true); toast("等級 " + state.level + "，隨機新題目已生成");
+});
+document.getElementById("btn-restart").addEventListener("click", function(){
+  startGame(false); toast("重玩本題，計時歸零");
+});
+document.getElementById("btn-again").addEventListener("click", function(){ startGame(true); });
+document.getElementById("btn-erase").addEventListener("click", eraseSelected);
+document.getElementById("btn-hint").addEventListener("click", useHint);
+var notesBtn = document.getElementById("btn-notes");
+notesBtn.addEventListener("click", function(){
+  state.noteMode = !state.noteMode;
+  notesBtn.classList.toggle("on", state.noteMode);
+  notesBtn.setAttribute("aria-pressed", String(state.noteMode));
+  toast(state.noteMode ? "筆記模式：點數字記候選" : "填數模式");
+});
+var levelsEl = document.getElementById("levels");
+var levelBtns = [];
+for (var lv = 1; lv <= 5; lv++) (function(lv){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = lv;
+  b.setAttribute("aria-label", "等級 " + lv + "（" + levelTier(lv) + "，挖空 " + blanksForLevel(lv) + " 格）");
+  b.addEventListener("click", function(){
+    state.level = lv;
+    startGame(true);
+    toast("等級 " + lv + "・" + levelTier(lv) + "，隨機新題目");
+  });
+  levelsEl.appendChild(b);
+  levelBtns.push(b);
+})(lv);
+function updateLevelUI(){
+  var done = Object.keys(state.completedLevels).length;
+  levelBtns.forEach(function(b, i){
+    b.classList.toggle("active", i + 1 === state.level);
+    b.classList.toggle("done", !!state.completedLevels[i + 1]);
+  });
+  document.getElementById("level-name").textContent =
+    "等級" + state.level + "・" + levelTier(state.level) + "・挖空" + (state.blanks || blanksForLevel(state.level)) + "格";
+  document.getElementById("level-progress-text").textContent = "完成 " + done + "/5 級";
+  document.getElementById("level-bar-fill").style.width = (done * 20) + "%";
+}
+document.getElementById("btn-next").addEventListener("click", function(){
+  if (state.level < 5) state.level++;
+  startGame(true);
+  toast("等級 " + state.level + "・" + levelTier(state.level) + "，隨機新題目");
+});
+document.addEventListener("keydown", function(e){
+  if (e.key >= "1" && e.key <= "9") inputDigit(Number(e.key));
+  else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") eraseSelected();
+  else if (e.key === "n" || e.key === "N") notesBtn.click();
+});
+
+var zoom = 1;
+function applyZoom(){
+  document.documentElement.style.setProperty("--zoom", zoom);
+  applyRotation();
+}
+window.addEventListener("resize", applyRotation);
+document.getElementById("zoom-in").addEventListener("click", function(){
+  zoom = Math.min(1.3, Math.round((zoom + 0.1) * 100) / 100); applyZoom();
+});
+document.getElementById("zoom-out").addEventListener("click", function(){
+  zoom = Math.max(0.8, Math.round((zoom - 0.1) * 100) / 100); applyZoom();
+});
+
+applyRotation();
+startGame(true);
+</script>
+</body>
+</html>
