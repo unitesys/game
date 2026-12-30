@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>青鳥遊戲天地｜小當家・立體棋盤遊戲館・青鳥山林誌</title>
+  <meta name="description" content="從三大系列挑選 12 款瀏覽器遊戲，開一間小店、挑戰立體棋局，或跟青鳥出發登山。">
+  <link rel="icon" href="./images/hike/bluebird-logo09.png">
+  <link rel="stylesheet" href="./styles/main.css?v=bluebird2">
+  <script src="./home.js?v=bluebird2" defer></script>
+</head>
+<body class="hub">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M5 10C-4 16 0 21 14 15S26 3 18 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12Z" fill="currentColor"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 5 5 11 0 3-3 3-5 0l-1-1H8l-1 1c-2 3-5 3-5 0C3 11 4 6 7 6Z"/><path d="M6 11h4M8 9v4M16 12h.1M18 10h.1"/></symbol></defs></svg>
+<header><div class="bounds top">
+  <h1><a href="./home.html"><img src="./images/hike/bluebird-logo09.png" width="54" height="54" alt="">青鳥遊戲天地</a></h1>
+  <nav aria-label="遊戲導覽"><a href="#series">系列專區</a><a href="#library">遊戲列表</a></nav>
+  <label class="finder"><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-search"/></svg><input type="search" id="query" placeholder="搜尋遊戲" aria-label="搜尋遊戲" autocomplete="off"></label>
+</div></header>
+<main class="bounds">
+  <section id="series" aria-labelledby="series-heading">
+    <h2 id="series-heading"><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-planet"/></svg>系列專區</h2>
+    <div class="collections">
+      <a class="collection c0" href="./index.html" aria-label="進入小當家系列">
+        <img src="./images/town.webp" alt="" fetchpriority="high">
+        <div><small>模擬經營　·　3 款遊戲</small><strong>小當家</strong><span>進入系列 <svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="collection c1" href="./chess.html" aria-label="進入立體棋盤遊戲館系列">
+        <img src="./images/home-chess.webp" alt="" fetchpriority="high">
+        <div><small>棋盤益智　·　6 款遊戲</small><strong>立體棋盤遊戲館</strong><span>進入系列 <svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="collection c2" href="./hike.html" aria-label="進入青鳥山林誌系列">
+        <img src="./images/hike/v5-hike-home.jpg" alt="" fetchpriority="high">
+        <div><small>山林冒險　·　3 款遊戲</small><strong>青鳥山林誌</strong><span>進入系列 <svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+  </section>
+  <section id="library" aria-labelledby="list-heading">
+    <div class="bar"><h2 id="list-heading"><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-game"/></svg><span id="label">遊戲列表</span><output id="count">12</output></h2>
+    <div class="filters" role="group" aria-label="系列篩選"><button data-group="-1" aria-pressed="true">全部</button><button data-group="0" aria-pressed="false">模擬經營</button><button data-group="1" aria-pressed="false">棋盤益智</button><button data-group="2" aria-pressed="false">山林冒險</button></div></div>
+    <div class="shelf">
+      <div class="tile c0" data-id="coffee" data-group="0" data-series="小當家 模擬經營">
+        <a href="https://unitesys.github.io/coffee/" target="_blank" rel="noopener noreferrer" aria-label="開啟咖啡小當家（另開分頁）">
+          <div class="shot"><img src="./images/coffee.webp" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>咖啡小當家</strong><small>咖啡館經營</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c0" data-id="bakery" data-group="0" data-series="小當家 模擬經營">
+        <a href="https://unitesys.github.io/bakery/" target="_blank" rel="noopener noreferrer" aria-label="開啟烘焙小當家（另開分頁）">
+          <div class="shot"><img src="./images/bakery.webp" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>烘焙小當家</strong><small>麵包店經營</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c0" data-id="kitty" data-group="0" data-series="小當家 模擬經營">
+        <a href="https://unitesys.github.io/kitty/" target="_blank" rel="noopener noreferrer" aria-label="開啟貓旅小當家（另開分頁）">
+          <div class="shot"><img src="./images/kitty.webp" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>貓旅小當家</strong><small>貓咪美容旅館</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="sudoku" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./sudoku/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟立體數獨 9×9（另開分頁）">
+          <div class="shot"><img src="./img/sudoku.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>立體數獨 9×9</strong><small>六面魔方解謎</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="xiangqi" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./xiangqi/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟中國象棋（另開分頁）">
+          <div class="shot"><img src="./img/xiangqi.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>中國象棋</strong><small>傳統棋藝</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="xiangqi-tech" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./xiangqi-tech/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟中國象棋 科技版（另開分頁）">
+          <div class="shot"><img src="./img/xiangqi-tech.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>中國象棋 科技版</strong><small>未來機甲對弈</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="anqi" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./anqi/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟暗棋（另開分頁）">
+          <div class="shot"><img src="./img/anqi.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>暗棋</strong><small>翻棋對戰</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="chess" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./chess/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟西洋棋（另開分頁）">
+          <div class="shot"><img src="./img/chess.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>西洋棋</strong><small>經典策略</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c1" data-id="gomoku" data-group="1" data-series="立體棋盤遊戲館 棋盤益智">
+        <a href="./gomoku/index.html" target="_blank" rel="noopener noreferrer" aria-label="開啟五子棋（另開分頁）">
+          <div class="shot"><img src="./img/gomoku.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>五子棋</strong><small>連珠對弈</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c2" data-id="hikeadv" data-group="2" data-series="青鳥山林誌 山林冒險">
+        <a href="https://unitesys.github.io/hikeadv/" target="_blank" rel="noopener noreferrer" aria-label="開啟青鳥趴趴走（另開分頁）">
+          <div class="shot"><img src="./images/hike/v5-hike-home.jpg" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>青鳥趴趴走</strong><small>步道探索</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c2" data-id="hikerun" data-group="2" data-series="青鳥山林誌 山林冒險">
+        <a href="https://unitesys.github.io/hikerun/" target="_blank" rel="noopener noreferrer" aria-label="開啟青鳥跑跑跑（另開分頁）">
+          <div class="shot"><img src="./images/hike/forest-cover.png" alt="" loading="lazy"></div>
+          <div class="info"><div><strong>青鳥跑跑跑</strong><small>森林跑酷</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+      <div class="tile c2" data-id="mountain" data-group="2" data-series="青鳥山林誌 山林冒險">
+        <a href="https://unitesys.github.io/mountain/" target="_blank" rel="noopener noreferrer" aria-label="開啟青鳥築山林（另開分頁）">
+          <div class="shot"><img src="./images/hike/show-map.jpg" alt="" loading="lazy"><img class="leads" src="./images/hike/trail-leads.png" loading="lazy" alt=""></div>
+          <div class="info"><div><strong>青鳥築山林</strong><small>國家公園經營</small></div><svg aria-hidden="true" class="hi" viewBox="0 0 24 24"><use href="#i-play"/></svg></div>
+        </a>
+      </div>
+    </div>
+    <div id="empty" hidden><span></span><button>顯示全部遊戲</button></div>
+  </section>
+</main>
+<footer class="bounds">青鳥遊戲天地　·　免安裝，點選遊戲即可在新分頁遊玩</footer>
+</body>
+</html>
