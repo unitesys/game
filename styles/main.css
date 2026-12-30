@@ -74,3 +74,46 @@ article .card-actions .try-btn:hover{background:linear-gradient(#fa9b50,#d96024)
 article .card-actions .download-btn{background:linear-gradient(#328265,#205e4c);border-color:#133f33;box-shadow:inset 0 2px #ffffff47,0 4px #133f33;color:#fffdf2}
 article .card-actions .download-btn:hover{background:linear-gradient(#3d9273,#246b55)}
 article .card-actions .try-btn:after{content:none}
+
+/* 青鳥山林誌沿用遊戲館的卡片與分享工具。 */
+body.hike{color:#23483c;background:radial-gradient(#63806219 1px,transparent 1.3px) 0 0/16px 16px,linear-gradient(#d6eadb,#f9f7e9 58%,#e0edde)}
+.hike header{border-color:#ffe4a6;background:#123f35;box-shadow:0 0 0 4px #164f42,0 7px 0 #547960,0 14px 24px #113d382b}
+.hike .town{aspect-ratio:3.85;object-fit:cover;object-position:50% 37%}
+.hike h1{position:absolute;inset:0;width:100%;background:radial-gradient(ellipse 38% 85% at center,#052d30b0,transparent);border:none;display:grid;grid-template-columns:9% 34% 7%;justify-items:center;align-content:center;gap:6px 1%;padding:0}
+.hike h1 img{width:100%;max-width:none;transform:none;filter:drop-shadow(0 3px 4px #002d2b99)}
+.hike h1 .seriesTitle{width:100%;max-width:none;height:auto;filter:drop-shadow(0 4px 6px #002d2b88)}
+
+.hike h1 span{grid-column:2;background:#103d34ed;border-radius:32px;box-shadow:0 3px 6px #082c2455;padding:.24em .75em}
+.hike h2{color:#164d3c;margin:30px 0 18px}
+.hike article{border-color:#94b398;box-shadow:0 4px #799e83,0 12px 22px #18453212;overflow:hidden}
+.hike .cover{position:relative;aspect-ratio:2.12;background:#507866}
+.hike .cover img{object-position:50% 42%}
+.hike .cover .pair{position:absolute;top:3%;right:3%;width:70%;height:154%;object-fit:contain;object-position:center top;filter:drop-shadow(0 3px 3px #08292269)}
+.hike .cover span{position:absolute;left:10px;bottom:10px;color:#ffecb4;font-size:14px;letter-spacing:.1em;font-weight:bold;padding:5px 11px;border-radius:20px;background:#073c33ed;border:1px solid #f9d487}
+.hike h3{width:63%;max-width:216px;margin:12px auto 2px;transform:none}
+.hike h3 img{height:62px;object-fit:contain}
+.hike p{line-height:1.65;text-wrap:pretty}
+.hike article a{border-radius:28px;max-width:none;width:calc(100% - 36px);font-size:16px}
+.hike footer{color:#35594d}
+.hike .tools button{border-color:#7f9e86;box-shadow:0 2px #96b397}
+@media(max-width:840px){
+ .hike .town{aspect-ratio:2.1;object-position:center}
+ .hike h1{grid-template-columns:14% 43% 3%;gap:8px 1%}
+
+ .hike h1 span{font-size:clamp(11px,2.8vw,14px)}
+ .hike h2{margin:25px auto 16px}
+ .hike h3 img{height:56px}
+}
+.hike .run .cover img{object-position:50% 16%}
+@media(min-width:841px) and (max-height:810px){
+ .hike main{padding-block:16px}
+ .hike .town{height:clamp(200px,31vh,250px);object-position:50% 29%}
+
+
+
+ .hike h2{margin:22px auto 12px;font-size:23px}
+ .hike .cover{max-height:21vh}
+ .hike h3{margin-top:7px}
+ .hike h3 img{height:55px}
+ .hike p{margin:6px 16px 12px;font-size:15px}
+}
